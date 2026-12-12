@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FleetOps Dispatch | Telemetry Command</title>
+  <style>
+    :root { --bg:#18181b; --card:#27272a; --amber:#f59e0b; --text:#fafafa; --muted:#a1a1aa; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:2rem; }
+    .wrap { max-width:960px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; }
+    .card { background:var(--card); padding:1.25rem; border-radius:12px; border:1px solid #3f3f46; }
+    form { display:grid; grid-template-columns:1fr 1.2fr 1.2fr 1fr auto; gap:.75rem; margin-bottom:1.25rem; }
+    input, button { padding:.65rem .8rem; border-radius:8px; border:1px solid #52525b; background:#18181b; color:var(--text); }
+    button { background:var(--amber); color:#18181b; font-weight:700; border:none; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:.75rem; border-bottom:1px solid #3f3f46; font-size:.9rem; }
+    th { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div><h1 style="margin:0">FleetOps Dispatch</h1><small style="color:var(--muted)">Java 21 • Tomcat WAR • Nexus + Docker Hub</small></div>
+      <strong id="health" style="color:var(--amber)">Checking...</strong>
+    </header>
+    <div class="card">
+      <form id="dispatch-form">
+        <input id="vehicleId" placeholder="Vehicle (TRK-901)" required />
+        <input id="origin" placeholder="Origin" required />
+        <input id="destination" placeholder="Destination" required />
+        <input id="distanceKm" type="number" min="1" step="0.1" placeholder="Distance (km)" required />
+        <button type="submit">Dispatch</button>
+      </form>
+      <table>
+        <thead><tr><th>ID</th><th>Vehicle</th><th>Route</th><th>Distance</th><th>ETA (hrs)</th><th>SLA</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const base = window.location.pathname.replace(/\/$/, '');
+    async function load() {
+      const h = await fetch(base + '/api/health').then(r => r.json());
+      document.getElementById('health').textContent = 'API ' + h.status;
+      const list = await fetch(base + '/api/dispatches').then(r => r.json());
+      document.getElementById('rows').innerHTML = list.map(d =>
+        `<tr><td>${d.dispatchId}</td><td>${d.vehicleId}</td><td>${d.origin} → ${d.destination}</td><td>${d.distanceKm} km</td><td>${d.estimatedHours} h</td><td>${d.slaTier}</td><td>${d.status}</td><td>${d.status === 'IN_TRANSIT' ? `<button onclick="deliver('${d.dispatchId}')">Deliver</button>` : '—'}</td></tr>`
+      ).join('');
+    }
+    async function deliver(id) {
+      await fetch(base + '/api/dispatches/' + id + '/deliver', { method: 'POST' });
+      load();
+    }
+    document.getElementById('dispatch-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      await fetch(base + '/api/dispatches', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          vehicleId: document.getElementById('vehicleId').value,
+          origin: document.getElementById('origin').value,
+          destination: document.getElementById('destination').value,
+          distanceKm: Number(document.getElementById('distanceKm').value)
+        })
+      });
+      e.target.reset();
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>
