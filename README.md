@@ -8,16 +8,6 @@ A **Logistics and Fleet Dispatch SLA Tracker** built with **Java 21**, **Spring 
 
 ## 1. CI/CD Architecture & Project Structure
 
-```mermaid
-flowchart LR
-    Git["Git Repo<br/>Java 21 + WAR"] --> J["Jenkins<br/>JDK-21 + Maven-3.9"]
-    J --> T["JUnit 5 + JaCoCo<br/>Package WAR"]
-    T --> SQ["SonarQube<br/>Scan & Quality Gate"]
-    SQ --> NX["Sonatype Nexus<br/>Versioned WAR + SHA-256"]
-    NX --> TC["Apache Tomcat 10.1<br/>Deploy & Health Check"]
-    TC --> DH["Docker Hub<br/>Multi-stage Tomcat Image"]
-```
-
 | Path | Purpose |
 |------|---------|
 | `pom.xml` | Maven WAR build for Java 21 (`maven.compiler.release=21`), Spring Boot 3.3.5, JaCoCo, Sonar, and Nexus |
