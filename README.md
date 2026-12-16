@@ -2,6 +2,8 @@
 
 A **Logistics and Fleet Dispatch SLA Tracker** built with **Java 21**, **Spring Boot 3.3.5 (WAR)**, and **Maven**, wired to Jenkins, SonarQube, Sonatype Nexus, Apache Tomcat, and Docker Hub.
 
+![Animated architecture diagram: FleetOps Dispatch: Full Delivery Pipeline](docs/images/architecture.svg)
+
 ---
 
 ## 1. CI/CD Architecture & Project Structure
